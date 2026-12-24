@@ -497,29 +497,37 @@ function drawFish(L,sp,X,Y,Z,len,face,fr,id,o={}){if(VM){const q=X;X=camX(q,Z);Z
 const WH='#fbfaf4',INK='#120d1c';
 function bars(u,v){const c=1-v*v,b1=.052-abs(u-.262-.03*c+.012*v),b2=.05+.028*c-abs(u-.585+.03*c),b3=.042-abs(u-.925);return max(b1,b2,b3)}
 function mk(o){const W=o.w||WH,K=o.k||INK,ew=o.ew===undefined?.026:o.ew,body=typeof o.b==='function'?o.b:()=>o.b,fin=o.fin||(typeof o.b==='string'?o.b:'#e8741c'),mg=o.mg===undefined?.62:o.mg,FM=o.fk||INK;
- const pat=o.pat||((u,v,sd)=>{if(o.no)return body(u,v,sd);let q;if(o.one)q=.045-abs(u-.255-.03*(1-v*v));else if(o.two)q=max(.04-abs(u-.262-.03*(1-v*v)),.034-abs(u-.585+.02*(1-v*v)),o.two>1?.03-abs(u-.925):-1);else q=bars(u,v);if(o.a){q+=(nz(u*1.5+sd*.7,v*.62+sd*.31,sd*3+1)-.5)*o.a+(o.e||0);if(u<.17)q-=(.17-u)*3}return q>0?W:q>-ew?K:body(u,v,sd)});
+ const pat=o.pat||((u,v,sd)=>{if(o.no)return body(u,v,sd);let q;if(o.one)q=.045-abs(u-.255-.03*(1-v*v));else if(o.two)q=max(.04-abs(u-.262-.03*(1-v*v)),.034-abs(u-.585+.02*(1-v*v)),o.two>1?.03-abs(u-.925):-1);else q=bars(u,v);if(o.br)q=max(q,min(.115-abs(v+.12+.25*sin(sd*2.3)-(nz(u*1.2+sd,1,sd)-.5)*.5)*.5,u-.25,.6-u));if(o.a){q+=(nz(u*1.5+sd*.7,v*.62+sd*.31,sd*3+1)-.5)*o.a+(o.e||0);if(u<.17)q-=(.17-u)*3}return q>0?W:q>-ew?K:body(u,v,sd)});
  const jb=o.jb,JB=(u,v,sd)=>jb||body(u,v,sd),jpat=o.pat||o.no?(jb?(u,v,sd)=>{const c=pat(u,v,sd);return c===WH||c===W?c:jb}:pat):(u,v,sd)=>{const c=pat(u,v,sd);if(u>.8||(u>.45&&v>.1+.3*sin(u*9)))return JB(u,v,sd);return jb&&c!==W&&c!==K?jb:c};
- return{pat,jpat,fin,pec:(q,y)=>q>.6&&!o.nk?FM:(o.pecc||fin),pel:o.pel||(o.nk?fin:FM),iris:o.iris||'#e8902c',
+ const R0={pat,jpat,fin,pec:(q,y)=>q>.6&&!o.nk?FM:(o.pecc||fin),pel:o.pel||(o.nk?fin:FM),iris:o.iris||'#e8902c',
   dfin:(s,q,sd,up)=>{if(q>mg&&!o.nk)return FM;if(o.wf&&nz(s*1.7+sd,q*.6,sd+7)<o.wf)return W;if(!o.no&&!o.one&&!o.nb&&up&&abs(s-.52)<.07)return W;return fin},
-  tail:(st,a)=>{if(o.tw)return o.tw;if(!o.no&&!o.one&&!o.nb&&st<.1)return W;if(!o.nk&&(st>.76||a>.8))return st>.95&&o.wt!==0?W:FM;if(o.wf&&nz(st*.9,a*.7,5)<o.wf)return W;return fin}}}
+  tail:(st,a)=>{if(o.tw)return o.tw;if(!o.no&&!o.one&&!o.nb&&st<.1)return W;if(!o.nk&&(st>.76||a>.8))return st>.95&&o.wt!==0?W:FM;if(o.wf&&nz(st*.9,a*.7,5)<o.wf)return W;return fin}};for(const k of['dfin','tail','pec'])if(o[k])R0[k]=o[k];return R0}
 const faced=(back,face,x=.2)=>(u,v)=>u<x+.03*v||(v>.66&&u<.72)?face:back;
+// storm: white face mask, then rounded panda blotches that differ on every fish
+const stormR=(sd,i)=>{const h=sin(sd*12.9898+i*78.233+1.7)*43758.5453;return h-floor(h)};
+const STB=[[.36,-.72,.105,.62],[.5,.18,.11,.42],[.69,-.42,.12,.5],[.76,.5,.1,.42],[.41,.78,.09,.34],[.92,-.05,.06,.8]];
+const stormQ=(u,v,sd)=>{const w=(nz(u*1.1+sd*.7,v*.45+sd*.3,sd+5)-.5)*.75,no=floor(stormR(sd,40)*8);let k=9;STB.forEach((b,i)=>{if(i===no)return;const z=.82+.5*stormR(sd,i),x=(u-b[0]-(stormR(sd,i+9)-.5)*.09)/(b[2]*z),y=(v-b[1]-(stormR(sd,i+20)-.5)*.35)/(b[3]*z);k=min(k,sqrt(x*x+y*y)-1)});return max((.255+.045*sin(v*3+sd*2)-u)*9,(k+w)*1)};
+const storm=(dk,rim)=>(u,v,sd)=>{const q=stormQ(u,v,sd);return q>.0?WH:rim&&q>-.2?INK:dk};
+const stormFin=(o,dk)=>Object.assign(o,{dfin:(s,q,sd,up)=>q>.8?INK:nz(s*.7+sd*1.9,q*.3,sd+2)>.66?WH:dk,tail:(st,a)=>st>.84||a>.86?INK:st<.16?WH:dk,pec:q=>q>.72?INK:dk,npat:undefined});
+// frostbite: near-solid white flanks, frosty blue edges, buckshot specks
+const frosty=(face,dk,blue)=>(u,v,sd)=>{const j=(a)=>(nz(u*1.5+sd*.7+a,v*.62+sd*.31,sd*3+a)-.5);const q=min(u-.205-j(1)*.16-.03*(1-v*v),.955-u,(v<0?.86:.93)-abs(v)-abs(j(4))*.35+.12);const gap=max(.03-abs(u-.43-j(7)*.18)-.05*(v+.2),.032-abs(u-.79+j(9)*.2)-.05*(.35-abs(v)));const g=min(q,-gap*(1));if(g<=0)return u<.235?face:dk;if(g<.026)return blue;const cx=floor(u*17),cy=floor((v+1)*4.4),h=sin(cx*127.1+cy*311.7+sd*74.7)*43758.5453,f=h-floor(h),lx=u*17-cx-.5,ly=(v+1)*4.4-cy-.5;return f>.8&&lx*lx+ly*ly<.13?dk===INK||dk==='#1b1926'?dk:INK:WH};
 const CLOWNS=[
 ['ocel','Ocellaris',30,'oc',{b:'#fa7a14'}],
 ['perc','True percula',55,'oc',{b:'#f58a14',ew:.05,mg:.55}],
 ['mocha','Mocha',60,'oc',{b:faced('#5b2c1b','#d8691c',.19),fin:'#c65f1e',ew:.022}],
 ['darwin','Darwin black',70,'oc',{b:'#1c1a28',jb:'#6b3f28',fin:'#1e1c2a',nk:0,ew:0,iris:'#b8622a',wt:0}],
 ['snow','Snowflake',75,'oc',{b:'#fa7a14',a:.17,e:.02}],
-['davinci','DaVinci',110,'oc',{b:'#fa7a14',a:.24,e:.045}],
-['frost','Frostbite',160,'oc',{b:'#ee7a22',a:.34,e:.085,k:'#34406a',ew:.03,wf:.52}],
-['bfrost','Black frostbite',240,'oc',{b:faced('#1c1a28','#7a3a1c',.13),fin:'#201d2c',a:.34,e:.085,k:'#4a5a8a',ew:.02,wf:.52,iris:'#b8622a'}],
-['ice','Black ice',85,'oc',{b:faced('#2a1c22','#e07420',.21),fin:'#c8621c',a:.19,e:.03,mg:.45}],
+['davinci','DaVinci',110,'oc',{b:'#fa7a14',a:.22,e:.035,br:1}],
+['frost','Frostbite',160,'oc',{b:'#f07a1e',nb:1,mg:.5,pat:frosty('#f07a1e','#e87a28','#9cc0e6')}],
+['bfrost','Black frostbite',240,'oc',{jb:'#251c22',b:'#1b1926',fin:'#1e1c2a',nb:1,wt:0,iris:'#b8622a',pat:frosty('#1b1926','#1b1926','#86aee0')}],
+['ice','Black ice',85,'oc',{b:(u,v)=>u<.2+.03*v?'#e07420':'#1d1822',fin:'#c8621c',a:.2,e:.04,mg:.4,ew:.01}],
 ['mochas','Mocha snowflake',95,'oc',{b:faced('#5b2c1b','#d8691c',.19),fin:'#c65f1e',a:.2,e:.035}],
-['phantom','Phantom',130,'oc',{jb:'#5a3526',b:faced('#1b1926','#5a2c1c',.1),fin:'#1e1c2a',a:.22,e:.095,ew:0,iris:'#b8622a'}],
+['phantom','Phantom',130,'oc',{jb:'#251c22',b:'#1b1926',fin:'#1e1c2a',a:.24,e:.06,br:1,ew:0,iris:'#b8622a',wt:0}],
 ['picasso','Picasso percula',120,'oc',{b:'#f58a14',a:.2,e:.05,ew:.045,mg:.5}],
-['plat','Platinum percula',220,'oc',{b:'#f58a14',fin:'#f4f2ec',mg:.45,pat:(u,v,sd)=>u<.15+.03*sin(v*4+sd)?'#f58a14':WH,pecc:'#f58a14',nb:1}],
-['wyo','Wyoming white',90,'oc',{b:'#fa7a14',mg:.8,nb:1,pat:(u,v,sd)=>u<.2+.03*sin(v*5+sd)||(u>.95)?'#fa7a14':WH}],
-['storm','Black storm',260,'oc',{jb:'#6b3f28',b:INK,fin:'#1b1927',nb:1,wt:0,iris:'#b8622a',pat:(u,v,sd)=>u<.24+.05*(nz(v*.5,sd,2)-.5)||u>.95||v<-.86?'#1b1927':WH}],
-['ostorm','Orange storm',280,'oc',{b:'#fa7a14',nk:1,nb:1,pat:(u,v,sd)=>u<.24+.05*(nz(v*.5,sd,2)-.5)||u>.95||v<-.86?'#fa7a14':WH}],
+['plat','Platinum percula',220,'oc',{b:'#f58a14',fin:'#f4f2ec',mg:.8,pat:(u,v,sd)=>u<.125+.03*sin(v*4+sd)?'#f58a14':WH,pecc:'#f6e2c4',nb:1}],
+['wyo','Wyoming white',90,'oc',{b:'#fa7a14',mg:.38,nb:1,pat:(u,v,sd)=>u<.2+.03*sin(v*5+sd)||(u>.95)?'#fa7a14':WH}],
+['storm','Black storm',260,'oc',stormFin({jb:'#231a20',b:'#17141f',fin:'#1b1927',nb:1,wt:0,iris:'#2a2430',pat:storm('#17141f')},'#1b1927')],
+['ostorm','Orange storm',280,'oc',stormFin({b:'#fa7a14',fin:'#fa7a14',nb:1,iris:'#2a2430',pat:storm('#fa7a14',1)},'#fa7a14')],
 ['mid','Midnight',75,'oc',{jb:'#a0552a',b:faced('#261a20','#6a341e',.14),fin:'#2a1c22',no:1,wt:0}],
 ['domino','Domino',95,'oc',{jb:'#4a3028',b:'#1e1a26',fin:'#221c28',no:1,wt:0,iris:'#b8622a',pat:(u,v)=>{const a=(u-.27)/.06,b=(v+.05)/.27;return a*a+b*b<1?WH:'#1e1a26'}}],
 ['naked','Naked',55,'oc',{b:'#fa7a14',no:1,nk:1}],
@@ -2756,6 +2764,6 @@ ino:()=>{IMP=null;tip()},iyes:()=>{if(!IMP)return;booting=true;try{localStorage.
 function boot(){document.addEventListener('pointerdown',e=>{LTT=performance.now();if(AMB){ambient(0);e.preventDefault();e.stopPropagation();AMX=performance.now()}},true);document.addEventListener('click',e=>{if(performance.now()-AMX<700){e.preventDefault();e.stopPropagation()}},true);auBind();muteUI();hapSet();cv=$('#c');buildRail();const g=load();booting=true;if(g){G=g;for(const t of G.tanks)t.v=2;G.cur=clamp(G.cur||0,0,G.tanks.length-1);G.tanks.forEach((t,i)=>{if(t.demo&&t.dv!==2&&((t.fish||[]).length<18||(t.corals||[]).length<25)){const n=showcase();n.dv=2;n.lastT=G.t;n.tut=null;n.vib=t.vib;G.tanks[i]=n}});adopt(G.tanks[G.cur])}else adopt(showcase());booting=false;bind();sumpBind();padBind();pfUI();hBind();floBind();flBind();hdBind();stBind();$('#rail').addEventListener('click',()=>{if(phone())$('#rail').classList.toggle('all')});document.addEventListener('click',e=>{if(!e.target.closest('#vpick,[data-act=view]')||e.target.closest('.vx'))viewMenu(false);if(!e.target.closest('#fpick,[data-act=feed]'))foodMenu(false);document.body.classList.toggle('so',!!e.target.closest('#spdb')&&!document.body.classList.contains('so'));if(!e.target.closest('#rail'))$('#rail').classList.remove('all')});const szUI=()=>$('#sizes').innerHTML=Object.entries(TANKS).sort((a,b)=>a[0]-b[0]).map(([k,T])=>`<button data-act="start:${k}" ${TLV[k]>1&&!$('#cre').checked?'disabled':''}><i style="width:${T.W*.85}px;height:${T.H*.85}px"></i><b>${T.n}</b><small>${T.W}×${T.D}×${floor(T.H)}″${TLV[k]>1&&!$('#cre').checked?`<br>Buy later at level ${TLV[k]}`:''}</small></button>`).join('');szUI();$('#cre').addEventListener('change',szUI);newGame();$('#btut').className=g?'':'pri';$('#start').showModal();hud(true);document.querySelectorAll('#menu button').forEach(b=>b.title=b.lastElementChild.textContent.trim()||b.children[1].textContent);requestAnimationFrame(frame);visHash()}
 boot();
 
-</script><script>(()=>{const V="20261224004425";window.SITEV=V;if(!('serviceWorker'in navigator)||location.protocol==='file:')return;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+</script><script>(()=>{const V="20261224005805";window.SITEV=V;if(!('serviceWorker'in navigator)||location.protocol==='file:')return;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 // look for a newer version on opening, or when asked; save the tanks, then load it past every cache
 window.SITEUP=async ask=>{if(document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),q=await r.json();if(q.v===V){if(ask)toast('You have the newest version','good');return}if(!ask&&sessionStorage.getItem('upd')===q.v)return;sessionStorage.setItem('upd',q.v);save();if(ask)toast('Updating…');location.replace('./?u='+q.v+(window.VISH||''))}catch(e){if(ask)toast('Can’t reach the update server. Check your connection.','warn')}};document.addEventListener('visibilitychange',()=>SITEUP());setTimeout(SITEUP,1500)})();</script></body></html>
