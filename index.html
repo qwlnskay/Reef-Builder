@@ -5347,22 +5347,25 @@ alTrash=(L,D,T)=>{const g=rgbHex,bag=(x,z,r,c='#454362')=>{const R=ramp(c);iball
 },
 // the club next door, through steamed-up glass. Two rows of people melt into each other, and only shoulders, hair and a few raised arms stand out
 clubCalm=()=>{try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}},
-clubB=t=>MU.n==='alley'&&MU.rec&&AC&&AC.state==='running'?max(0,muPos()-(AC.outputLatency||0))*2:t*2,
+CB={b:0,t:-1,m:-1},
+clubB=()=>{const t=performance.now()/1000,dt=t-CB.t;if(dt<.004)return CB.b;CB.t=t;if(!(dt<1.5))return CB.b;CB.b+=dt*2;if(MU.n==='alley'&&MU.rec&&AC&&AC.state==='running'){const m=muPos();if(m!==CB.m){CB.m=m;const e=(max(0,m-(AC.outputLatency||0))*2-CB.b)%1,k=e>.5?e-1:e<-.5?e+1:e;CB.b+=clamp(k,-dt*.8,dt*.8)}}return CB.b},
 // one hard hit of light a beat, two a second: wild to look at, and still under the three a second that can set off a seizure
 clubFx=t=>{const B=clubB(t),calm=clubCalm(),bt=floor(B),kick=calm?.4:pow(1-B+bt,2.6),st=calm?floor(B/8):bt,HU=[[255,40,190],[40,190,255],[255,150,40],[130,70,255],[60,255,150],[255,230,70]],
  hs=k=>{const v=Math.sin(k*127.1+st*311.7)*43758.5453;return v-floor(v)},hue=i=>HU[(st*(1+st%2)+i*(st%3?1:5))%6],J=calm?.2:1,h2=calm?0:floor(B*2),
  bm=[0,1,2,3,4].map(i=>({x:.04+i*.23,a:calm?sin(t*(.4+i*.11)+i*1.9)*.55:(((h2*7+i*13)%11)/5.5-1)*.75+sin(t*7+i*2.1)*.22,c:hue(i*2+1)})),wash=mixc(hue(0),hue(3),.25),sm=(a,b,v)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k)},smn=(a,b,k)=>{const h=clamp(.5+.5*(b-a)/k,0,1);return lerp(b,a,h)-k*h*(1-h)},
  cap=(x,y,ax,ay,bx,by,r)=>{const ux=bx-ax,uy=by-ay,v=clamp(((x-ax)*ux+(y-ay)*uy)/(ux*ux+uy*uy+1e-6),0,1);return hypot(x-ax-ux*v,y-ay-uy*v)-r},
  // x, head height, size, which way they lean, hair, arm: 0 none, 1 or -1 raised on that side, 2 a drink held up, 3 both in the air
- // everyone jumps on the beat, some on every other one, and they throw their heads and arms about in between
- mk=(l,sp)=>l.map(([x,h,k,ln,hr,ar],i)=>{const hf=i%3===1,u=B*PI*(hf?.5:1)+(hf?0:i*.35),hop=abs(sin(u)),bang=sin(B*TAU+i*1.3);return{x:x+(sin(B*PI*.5+i*1.7)*.42+sin(B*PI+i)*.14)*sp*J,h:h-.12*J+hop*(hf?.95:.68)*sp*J,k,ln:ln+(sin(B*PI+i*2.1)*.17+bang*.05)*J,hr,ar,w:sin(B*PI*(i%2?2:1)+i),v:cos(B*TAU*(i%2?.5:1)+i*1.4)}}),
- bk=mk([[.4,4.1,.72,.05,1,3],[4.1,4.35,.74,-.06,0,1],[7,4,.7,.04,1,3],[10.2,4.4,.76,-.03,0,-1],[12.9,4.1,.7,.05,1,3]],.8),fr=mk([[2.1,3.4,1.12,.09,0,3],[5.6,3,1.04,-.12,1,1],[8.6,3.55,1.16,.06,0,3],[11.6,3.1,1.06,-.08,1,2]],1),
- body=(X,Y,o)=>{const y=(Y-o.h)/o.k,x=(X-o.x)/o.k-o.ln*(y+4);let d=hypot(x/.8,y)-.5;if(o.hr)d=smn(d,hypot(x/.95,(y+.42)/1.15)-.62,.3);d=smn(d,cap(x,y,0,-.5,0,-1.2,.2),.25);d=smn(d,min(cap(x,y,0,-1.12,.72,-1.72,.27),cap(x,y,0,-1.12,-.72,-1.72,.27)),.3);d=smn(d,cap(x,y,0,-2.3,0,-7,.78),.5);
-  if(o.ar===2)d=smn(d,min(cap(x,y,.8,-1.75,1.3,-2.2,.2),cap(x,y,1.3,-2.2,1.15,-.85,.17)),.2);else if(o.ar)for(const a of o.ar===3?[1,-1]:[o.ar]){const w=a>0?o.w:o.v,ex=1.16+.2*w*J,ey=-.5+.28*o.v*J,hx=.9+.62*w*J,hy=.75+.38*o.v*J;d=smn(d,min(cap(x,y,.75*a,-1.65,ex*a,ey,.2),cap(x,y,ex*a,ey,hx*a,hy,.16)),.22)}return d*o.k};
+ // everyone jumps on the beat, some twice as fast. Bodies whip side to side, heads bang, arms windmill, and people shove across the floor
+ mk=(l,sp)=>l.map(([x,h,k,ln,hr,ar],i)=>{const db=i%3===1,u=B*PI*(db?2:1)+(db?0:i*.22),hop=pow(abs(sin(u)),.8),z=B*TAU,sv=sin(B*PI*.25+i*2.4),wh=sin(B*PI+i*2.1);return{x:x+(sv*1.1+wh*.62+sin(z*1.5+i)*.12)*sp*J,h:h-.3*J+hop*(db?.75:1.35)*sp*J,k,ln:ln+(wh*.34+sin(z+i*1.3)*.1)*J,hr,ar,hx:sin(z+i*1.7)*.34*J,hy:-.3*pow(abs(cos(B*PI+i*.6)),2)*J,w:sin(z*(i%2?1:.5)+i),v:cos(z*(i%2?.5:1)+i*1.4)}}),
+ bk=mk([[.4,4.1,.72,.05,1,3],[2.3,4.5,.7,-.05,1,3],[4.1,4.35,.74,-.06,0,3],[7,4,.7,.04,1,3],[10.2,4.4,.76,-.03,0,3],[12.9,4.1,.7,.05,1,3]],.9),fr=mk([[2.1,3.3,1.12,.09,0,3],[5.6,2.9,1.04,-.12,1,3],[8.6,3.4,1.16,.06,0,3],[11.6,3,1.06,-.08,1,3]],1),
+ // now and then somebody surfs over the crowd, kicking
+ sfv=(B%24)/10,sfr=!calm&&sfv<1?{x:-2.5+sfv*18.5,y:5.25+.4*abs(sin(B*PI)),k:sin(B*TAU*2)}:0,surf=(X,Y)=>{const x=X-sfr.x,y=Y-sfr.y;let d=hypot(x-1.75,(y-.12)/.95)-.42;d=smn(d,cap(x,y,1.1,0,-.5,-.05,.45),.3);d=smn(d,min(cap(x,y,-.5,0,-1.9,.5*sfr.k,.24),cap(x,y,-.5,0,-1.9,-.5*sfr.k,.24)),.25);return smn(d,min(cap(x,y,1,.1,1.5,1.05+.3*sfr.k,.17),cap(x,y,.8,.1,.2,1-.3*sfr.k,.17)),.2)},
+ body=(X,Y,o)=>{const y=(Y-o.h)/o.k,x=(X-o.x)/o.k-o.ln*(y+4);const xh=x-o.hx,yh=y-o.hy;let d=hypot(xh/.8,yh)-.5;if(o.hr)d=smn(d,hypot((xh+o.hx*.5)/.95,(yh+.42)/1.15)-.62,.3);d=smn(d,cap(x,y,o.hx,o.hy-.4,0,-1.2,.2),.25);d=smn(d,min(cap(x,y,0,-1.12,.72,-1.72,.27),cap(x,y,0,-1.12,-.72,-1.72,.27)),.3);d=smn(d,cap(x,y,0,-2.3,0,-7,.78),.5);
+  if(o.ar===2)d=smn(d,min(cap(x,y,.8,-1.75,1.3,-2.2,.2),cap(x,y,1.3,-2.2,1.15,-.85,.17)),.2);else if(o.ar)for(const a of o.ar===3?[1,-1]:[o.ar]){const w=a>0?o.w:o.v,ex=1.18+.28*w*J,ey=-.55+.5*o.v*J*a,hx=.95+1.05*w*J,hy=.75+.75*o.v*J*a;d=smn(d,min(cap(x,y,.75*a,-1.65,ex*a,ey,.2),cap(x,y,ex*a,ey,hx*a,hy,.16)),.22)}return d*o.k};
  return(p,q,W,H)=>{const X=p*W,Y=q*H,lo=1.3-q*.55;const am=calm?.42:.2+.62*kick;let r=20+wash[0]*am*lo,g=10+wash[1]*am*lo,b=30+wash[2]*am*lo;
   for(const l of bm){const dy=1.15-q,dx=p-l.x-l.a*dy,w=.06+dy*.17,k=Math.exp(-dx*dx/(w*w))*(.55+.4*kick)*(1.1-dy*.45);r+=l.c[0]*k*.85;g+=l.c[1]*k*.85;b+=l.c[2]*k*.85}
   for(let i=0;i<6;i++){const a=t*(calm?.35:1.9)+i*1.05,sx=.5+cos(a)*(.46+.08*(i%3)),sy=.42+((i*.37+t*.03)%1)*.6,e=hypot((p-sx)*W/H,q-sy),k=Math.exp(-e*e/.009)*.75,c=hue(i);r+=(c[0]*.5+90)*k;g+=(c[1]*.5+90)*k;b+=(c[2]*.5+90)*k}
-  let s1=1e9,s2=1e9;for(const o of bk)s1=smn(s1,body(X,Y,o),.42);for(const o of fr)s2=smn(s2,body(X,Y,o),.36);
+  let s1=1e9,s2=1e9;for(const o of bk)s1=smn(s1,body(X,Y,o),.42);for(const o of fr)s2=smn(s2,body(X,Y,o),.36);if(sfr)s2=min(s2,surf(X,Y)-.1);
   const k1=1-.5*(1-sm(-.4,.95,s1)),k2=1-.93*(1-sm(-.3,.85,s2)),k=k1*k2,hz=.09*sm(.4,0,q)+.03,e=min(p*W,(1-p)*W,q*H,(1-q)*H),v=.6+.4*sm(0,1,e);
   r=(r*k+wash[0]*hz*.5+8)*v;g=(g*k+wash[1]*hz*.5+4)*v;b=(b*k+wash[2]*hz*.5+14)*v;
   return[min(255,r),min(255,g),min(255,b)]}},
@@ -6088,6 +6091,7 @@ function crBoot(){if(crScr())return;let q=null;try{q=JSON.parse(localStorage.get
  setInterval(()=>{const n=Date.now(),g=n-CRT;CRT=n;if(document.hidden)return;if(g>4500&&g<6e5)try{const L=crStalls(),z=crNow();L.push({s:round(g/1000),w:z.k+', '+z.w,z:z.z,b:z.b});localStorage.setItem(CRS,JSON.stringify(L.slice(-4)))}catch(e){}if(n-(crBoot.t||0)>1900){crBoot.t=n;crPut()}},1000);
  if(SVB)setTimeout(()=>crCard('Your saved reef couldn’t be read, so this is a new game. A copy of the old save is kept on this device. If you have a backup or GitHub sync, load that. If not, this report includes the old save, so it may be possible to rescue it.'),2200);else if(q&&q.on&&q.ua&&Date.now()-q.t>5e3&&Date.now()-q.t<6048e5){CRO=q;setTimeout(()=>{if(!TL)crCard('The game stopped without closing last time. If it froze or crashed, a report helps get it fixed. It lists your device and what was on screen, not your name or save.')},2200)}crPut()}
 const NEWS=[
+ [114,'Dec 31','The club loses it',['The crowd in the club window moves from the moment you open the alley.','They jump higher, headbang, shove and windmill their arms, and now and then somebody crowd-surfs.']],
  [113,'Dec 31','Frag racks and a wilder club',['You can tap and drag frag racks again.','If you own a frag tank, new frags go there first. The rack is the spare.','The crowd in the club by the alley goes wild to the music, and the lights hit on every beat.']],
  [112,'Dec 31','Bug fixes',['If a saved reef can’t be read, the game now keeps a copy and tells you, instead of starting over without a word.','Opening the game in two windows no longer mixes up your save. One plays and the other waits.','You’ll get a warning if your device is too full to save.','Sound comes back with a tap if a call or another app leaves it stuck.','Long tank names no longer cover each other in the house.']],
  [111,'Dec 31','A new icon',['A gold maxima clam and a true percula clownfish. If the game is on your home screen and still shows the old one, back up your save first (Settings, Move your save), then remove the game and add it again.']],
@@ -6561,6 +6565,6 @@ function tpTap(h,x,y){tpShow(tpObj(h),null,null,{x:x*PS,y:y*PS})}
 boot();
 crBoot();
 
-</script><script>(()=>{const V="20261231135204";window.SITEV=V;if(!('serviceWorker'in navigator)||location.protocol==='file:')return;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
+</script><script>(()=>{const V="20261231142129";window.SITEV=V;if(!('serviceWorker'in navigator)||location.protocol==='file:')return;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 // look for a newer version on opening, or when asked; save the tanks, then load it past every cache
 window.SITEUP=async ask=>{if(document.hidden)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}),q=await r.json();if(q.v===V){if(ask)toast('You have the newest version','good');return}if(!ask&&sessionStorage.getItem('upd')===q.v)return;sessionStorage.setItem('upd',q.v);save();if(ask)toast('Updating…');location.replace('./?u='+q.v+(window.VISH||''))}catch(e){if(ask)toast('Can’t reach the update server. Check your connection.','warn')}};document.addEventListener('visibilitychange',()=>SITEUP());setTimeout(SITEUP,1500)})();</script></body></html>
